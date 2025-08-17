@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI×ヒューマンインザループ｜問い合わせメール自動対応ソリューション</title>
+  <meta name="description" content="n8nを用いた問い合わせメール自動対応（ヒューマンインザループ）ソリューションのLP。受信→分類→下書き生成→人手承認→送信→学習改善までを一気通貫で実装。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#ffffff;
+      --text:#222222;
+      --muted:#666666;
+      --primary:#005BAC;
+      --secondary:#00A7E1;
+      --gray:#f5f7fa;
+    }
+    *{box-sizing:border-box;}
+    body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Noto Sans JP", sans-serif;}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1180px;margin:auto;padding:0 20px;}
+
+    /* Header */
+    .nav{position:sticky;top:0;background:#fff;border-bottom:1px solid #e5e5e5;z-index:100;}
+    .nav-inner{display:flex;justify-content:space-between;align-items:center;padding:12px 0;}
+    .logo{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--primary);}
+    .nav ul{display:flex;list-style:none;gap:24px;margin:0;padding:0;font-size:15px;}
+    .btn-primary{background:var(--primary);color:#fff;padding:10px 18px;border-radius:6px;font-weight:700;}
+    .btn-primary:hover{background:#004080;}
+
+    /* Hero */
+    .hero{background:linear-gradient(135deg, var(--primary), var(--secondary));color:#fff;padding:100px 0;}
+    .hero-grid{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;}
+    .hero h1{font-size:40px;line-height:1.2;margin-bottom:20px;}
+    .hero p{font-size:18px;line-height:1.6;}
+    .hero-cta{margin-top:24px;}
+
+    /* Section */
+    section{padding:80px 0;}
+    .sec-title{text-align:center;margin-bottom:40px;}
+    .sec-title h2{font-size:28px;color:var(--primary);margin-bottom:12px;}
+    .sec-title p{color:var(--muted);}
+
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    .card{background:var(--gray);padding:24px;border-radius:8px;text-align:center;}
+    .card img{width:100%;height:160px;object-fit:cover;border-radius:6px;margin-bottom:16px;}
+    .card h3{font-size:18px;margin-bottom:8px;color:var(--primary);}
+    .card p{font-size:14px;color:var(--muted);}
+
+    /* Flow */
+    .flow-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center;}
+    .flow-step{padding:20px;background:var(--gray);border-radius:8px;}
+    .flow-step h4{margin-bottom:8px;color:var(--primary);}
+
+    /* Pricing */
+    .pricing-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+    .pricing-card{background:#fff;border:1px solid #ddd;border-radius:8px;padding:32px;text-align:center;}
+    .pricing-card h3{color:var(--primary);margin-bottom:12px;}
+    .pricing-card .price{font-size:28px;font-weight:700;margin-bottom:16px;}
+    .pricing-card ul{list-style:none;padding:0;margin:0;text-align:left;font-size:14px;color:var(--muted);}
+    .pricing-card ul li{margin-bottom:8px;}
+    .pricing-card .btn-primary{margin-top:20px;display:inline-block;}
+
+    /* FAQ */
+    .faq-item{border-bottom:1px solid #ddd;padding:16px 0;}
+    .faq-q{font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+    .faq-a{display:none;margin-top:8px;color:var(--muted);font-size:14px;line-height:1.6;}
+
+    /* CTA */
+    .cta{background:var(--primary);color:#fff;text-align:center;padding:60px 20px;}
+    .cta h2{font-size:28px;margin-bottom:16px;}
+
+    /* Contact */
+    form{max-width:600px;margin:auto;display:grid;gap:16px;}
+    input, textarea{padding:12px;border:1px solid #ccc;border-radius:6px;font-size:14px;}
+    textarea{min-height:120px;}
+    button{background:var(--primary);color:#fff;border:none;padding:12px 18px;border-radius:6px;font-weight:700;cursor:pointer;}
+    button:hover{background:#004080;}
+
+    /* Footer */
+    footer{background:#f2f2f2;padding:40px 20px;text-align:center;color:#555;font-size:14px;}
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="logo">Etsunobu Nagai AI Solution</div>
+      <nav>
+        <ul>
+          <li><a href="#features">特徴</a></li>
+          <li><a href="#flow">フロー</a></li>
+          <li><a href="#pricing">料金</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#contact">お問い合わせ</a></li>
+        </ul>
+      </nav>
+      <a href="#contact" class="btn-primary">資料請求</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <h1>問い合わせメール自動対応<br>ヒューマンインザループ</h1>
+        <p>AIを活用し、問い合わせメールを自動で分類・下書き生成し、人の承認を経て送信する仕組みを構築。効率化と品質担保を両立します。</p>
+        <div class="hero-cta">
+          <a href="#contact" class="btn-primary">無料で相談する</a>
+        </div>
+      </div>
+      <div>
+        <img src="img/hero.png" alt="ソリューションイメージ" style="border-radius:8px;width:100%;">
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="container">
+      <div class="sec-title">
+        <h2>特徴</h2>
+        <p>問い合わせ対応を自動化しながら、人の承認を組み込むことで精度と安心感を実現します。</p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <img src="img/2.png" alt="特徴1">
+          <h3>自動分類</h3>
+          <p>受信メールをAIが自動分類し、対応の優先度を判別します。</p>
+        </div>
+        <div class="card">
+          <img src="img/3.png" alt="特徴2">
+          <h3>下書き生成</h3>
+          <p>AIが最適な返信文を下書きとして生成します。</p>
+        </div>
+        <div class="card">
+          <img src="img/4.png" alt="特徴3">
+          <h3>承認フロー</h3>
+          <p>担当者が承認してから送信するため、安心して自動化を導入できます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="flow" style="background:#f9fbfd;">
+    <div class="container">
+      <div class="sec-title">
+        <h2>フロー</h2>
+        <p>n8nで実現するヒューマンインザループの流れ</p>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><h4>1. 受信</h4><p>問い合わせメールを受信</p></div>
+        <div class="flow-step"><h4>2. 分類</h4><p>AIが内容を自動分類</p></div>
+        <div class="flow-step"><h4>3. 下書き</h4><p>返信案を生成</p></div>
+        <div class="flow-step"><h4>4. 承認＆送信</h4><p>人が承認後、自動送信</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <div class="sec-title">
+        <h2>料金プラン</h2>
+        <p>用途に合わせた3つのプランをご用意しています。</p>
+      </div>
+      <div class="pricing-cards">
+        <div class="pricing-card">
+          <h3>スターター</h3>
+          <div class="price">¥50,000/月</div>
+          <ul>
+            <li>基本的な自動化フロー</li>
+            <li>月間メール処理数: 500件</li>
+            <li>メールサポート</li>
+          </ul>
+          <a href="#contact" class="btn-primary">申し込む</a>
+        </div>
+        <div class="pricing-card">
+          <h3>スタンダード</h3>
+          <div class="price">¥100,000/月</div>
+          <ul>
+            <li>高度な自動化フロー</li>
+            <li>月間メール処理数: 2000件</li>
+            <li>チャットサポート</li>
+          </ul>
+          <a href="#contact" class="btn-primary">申し込む</a>
+        </div>
+        <div class="pricing-card">
+          <h3>エンタープライズ</h3>
+          <div class="price">お見積り</div>
+          <ul>
+            <li>カスタムフロー設計</li>
+            <li>無制限メール処理</li>
+            <li>専任サポート</li>
+          </ul>
+          <a href="#contact" class="btn-primary">お問い合わせ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" style="background:#f9fbfd;">
+    <div class="container">
+      <div class="sec-title">
+        <h2>FAQ</h2>
+        <p>よくあるご質問</p>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">導入までにどれくらい時間がかかりますか？<span>＋</span></div>
+        <div class="faq-a">通常は2〜4週間程度で導入可能です。要件により前後します。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">既存のメールシステムと連携できますか？<span>＋</span></div>
+        <div class="faq-a">はい、GmailやOutlookなど主要なメールサービスと連携可能です。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">セキュリティは担保されていますか？<span>＋</span></div>
+        <div class="faq-a">通信は暗号化され、承認フローで人のチェックが入るため安心です。</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container">
+      <div class="sec-title">
+        <h2>お問い合わせ</h2>
+        <p>資料請求・ご相談は以下のフォームよりご連絡ください。</p>
+      </div>
+      <form>
+        <input type="text" placeholder="お名前" required>
+        <input type="email" placeholder="メールアドレス" required>
+        <textarea placeholder="お問い合わせ内容" required></textarea>
+        <button type="submit">送信する</button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Etsunobu Nagai AI Solution. All Rights Reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.faq-q').forEach(q => {
+      q.addEventListener('click', () => {
+        const a = q.nextElementSibling;
+        a.style.display = a.style.display === 'block' ? 'none' : 'block';
+      });
+    });
+  </script>
+</body>
+</html>
